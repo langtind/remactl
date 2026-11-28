@@ -66,6 +66,8 @@ Store the subscription key once with `docker exec -i <container> remactl set-api
 
 After that, a cron job in the container keeps the login alive. Log in on each machine on its own, and never copy a login from one machine to another: REMA replaces the refresh token at every renewal, and the copy that renews first ends the login on the other.
 
+- **An account made with Vipps.** `remactl login` uses phone number and SMS. If the REMA account was made with Vipps, that is a separate login that is not tied to the member, and every call fails with HTTP 418 "Missing CustomerID or PseudoID". Log in once in the Æ app with phone number and SMS instead of Vipps: the app ties the two together, and `remactl refresh` then works.
+
 ## For agents
 
 ```bash
