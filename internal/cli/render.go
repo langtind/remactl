@@ -7,6 +7,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/langtind/ctlkit/keystore"
+
 	"github.com/langtind/remactl/internal/rema"
 )
 
@@ -69,6 +71,9 @@ func quantity(l rema.Line) string {
 }
 
 func (a *App) renderStatus(w io.Writer, status loginStatus) {
+	if status.Profile != "" && status.Profile != keystore.DefaultProfile {
+		fmt.Fprintf(w, "Profile: %s\n", status.Profile)
+	}
 	switch {
 	case !status.LoggedIn && status.Source == "":
 		fmt.Fprintf(w, "Not logged in. Run \"%s login\".\n", Name)
@@ -84,6 +89,7 @@ func (a *App) renderStatus(w io.Writer, status loginStatus) {
 		if status.Renewable {
 			fmt.Fprintln(w, "It renews itself with the refresh token.")
 		}
+		fmt.Fprintf(w, "Kept in %s.\n", keystore.Describe(Name))
 	}
 	if !status.APIKey {
 		fmt.Fprintf(w, "No subscription key is stored. Run \"%s set-api-key\", or set %s.\n", Name, envAPIKey)

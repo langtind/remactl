@@ -40,8 +40,31 @@ Set `REMACTL_TOKEN` to use an access token without the keyring, and `REMACTL_API
 ## Good to know
 
 - **One login per machine.** Coop and REMA replace the refresh token at every renewal, and treat a reused one as stolen: the whole login is cancelled, on every device that shared it. So never copy the keyring entry or a token between machines, and never reuse a token captured from the phone app. Log in once on each machine instead. The phone app keeps its own login and is not affected.
-- **One account at a time.** The keyring holds one login per tool. To switch account, `logout` and `login` again.
-- **Nothing is stored or sent elsewhere.** The tool talks only to REMA (`auth.id.reitanhub.no`, `api.rema.no`). Tokens stay in the system keyring, or in the environment variable you set.
+- **One login per profile.** `--profile <name>`, or `REMACTL_PROFILE`, keeps a second login apart, such as another person's account: `remactl login --profile kari`, then `remactl purchases --profile kari`. Without it, the `default` profile is used.
+- **Nothing is stored or sent elsewhere.** The tool talks only to REMA (`auth.id.reitanhub.no`, `api.rema.no`). Tokens stay in the system keyring or the encrypted file, or in the environment variable you set.
+
+## On a server or in Docker
+
+A Linux server or a container has no system keyring, so tell remactl to keep the login in an encrypted file instead:
+
+```bash
+export CTLKIT_KEYSTORE_DIR=/data/keystore                # the login goes in /data/keystore/remactl/
+export CTLKIT_KEYSTORE_KEY="$(openssl rand -base64 32)"  # make it once, and keep it with the machine's other secrets
+```
+
+The file is readable by its owner only, encrypted with the key, and replaced in one step, so a renewal that is cut off never loses the login. The key is not stored with the file. Keep the directory on a volume, and the key in the environment, never in the image.
+
+Log in once with a terminal attached. Paste the address the browser ends on, as on a desktop:
+
+```bash
+docker exec -it <container> remactl login
+docker exec -it <container> remactl login --profile kari
+docker exec <container> remactl status
+```
+
+Store the subscription key once with `docker exec -i <container> remactl set-api-key --stdin < key.txt`. Every profile uses it.
+
+After that, a cron job in the container keeps the login alive. Log in on each machine on its own, and never copy a login from one machine to another: REMA replaces the refresh token at every renewal, and the copy that renews first ends the login on the other.
 
 ## For agents
 

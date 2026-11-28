@@ -2,7 +2,7 @@ module github.com/langtind/remactl
 
 go 1.27.1
 
-require github.com/langtind/ctlkit v0.7.0
+require github.com/langtind/ctlkit v0.9.1
 
 require (
 	github.com/danieljoos/wincred v1.2.3 // indirect

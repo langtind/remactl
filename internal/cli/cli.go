@@ -55,7 +55,7 @@ func New(build ctlkit.Build, skill fs.FS) *ctlkit.Program {
 		Client:  rema.NewClient(),
 		Session: &session.Manager{Store: keystore.Keyring(Name, "token"), LockPath: session.LockFile(Name)},
 		Pending: keystore.Keyring(Name, "pending"),
-		APIKey:  keystore.Keyring(Name, "api-key"),
+		APIKey:  keystore.Shared(Name, "api-key"),
 		Getenv:  os.Getenv,
 		Now:     time.Now,
 		Zone:    time.Local,

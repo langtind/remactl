@@ -43,13 +43,15 @@ playwright-cli --raw eval "location.href" | remactl login --callback-stdin
 
 The page the browser ends on does not load. That is expected: the code is in its address. Read the address as soon as the user says they are in.
 
-Every request also needs the app's subscription key, stored once in the keyring. Ask the user for it; it is never printed.
+Every request also needs the app's subscription key, stored once, for every profile. Ask the user for it; it is never printed.
 
 ```bash
 remactl set-api-key --stdin < key.txt
 ```
 
 The login renews itself. `remactl status` says whether a login and a key are stored, without calling REMA 1000. Never copy a stored login to another machine: log in there instead.
+
+A household can have one login per person. Add `--profile <name>` to every command for the other person's account, such as `remactl purchases --profile kari`. `remactl status` names the profile. Without the flag, the `default` profile is used.
 
 ## When a command fails
 
