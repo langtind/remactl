@@ -39,7 +39,7 @@ Set `REMACTL_TOKEN` to use an access token without the keyring, and `REMACTL_API
 
 ## Good to know
 
-- **One login per machine.** Coop and REMA replace the refresh token at every renewal, and treat a reused one as stolen: the whole login is cancelled, on every device that shared it. So never copy the keyring entry or a token between machines, and never reuse a token captured from the phone app. Log in once on each machine instead. The phone app keeps its own login and is not affected.
+- **One login per machine.** Coop and REMA replace the refresh token at every renewal, and treat a reused one as stolen: the whole login is cancelled, on every device that shared it. So never copy the keyring entry or a token between machines, and never reuse a token captured from the phone app. Log in once on each machine, or move a login with `remactl login move` (see below). The phone app keeps its own login and is not affected.
 - **One login per profile.** `--profile <name>`, or `REMACTL_PROFILE`, keeps a second login apart, such as another person's account: `remactl login --profile kari`, then `remactl purchases --profile kari`. Without it, the `default` profile is used.
 - **Nothing is stored or sent elsewhere.** The tool talks only to REMA (`auth.id.reitanhub.no`, `api.rema.no`). Tokens stay in the system keyring or the encrypted file, or in the environment variable you set.
 
@@ -64,7 +64,21 @@ docker exec <container> remactl status
 
 Store the subscription key once with `docker exec -i <container> remactl set-api-key --stdin < key.txt`. Every profile uses it.
 
-After that, a cron job in the container keeps the login alive. Log in on each machine on its own, and never copy a login from one machine to another: REMA replaces the refresh token at every renewal, and the copy that renews first ends the login on the other.
+After that, a cron job in the container keeps the login alive.
+
+### Move a login from your Mac
+
+Instead of logging in again in the container, move the login you have on your Mac. It goes through the pipe only, never onto a screen or into a file, and is removed from the Mac once it is sent:
+
+```bash
+ssh <host> docker exec <container> remactl status                              # check first: not logged in there yet
+remactl login move | ssh <host> docker exec -i <container> remactl login receive
+remactl --profile kari login move | ssh <host> docker exec -i <container> remactl login receive --profile kari
+```
+
+`login move` refuses to write to a terminal, and `login receive` to read from one. Each side takes its own `--profile`. A login that is in the container already is kept, and the one that came in dropped, unless you pass `login receive --replace`. When receiving fails, the login is on neither machine: log in again where you need it. The subscription key does not move with the login: store it in the container with `set-api-key`, as above.
+
+Never copy a login from one machine to another: REMA replaces the refresh token at every renewal, and the copy that renews first ends the login on the other.
 
 - **An account made with Vipps.** `remactl login` uses phone number and SMS. If the REMA account was made with Vipps, that is a separate login that is not tied to the member, and every call fails with HTTP 418 "Missing CustomerID or PseudoID". Log in once in the Æ app with phone number and SMS instead of Vipps: the app ties the two together, and `remactl refresh` then works.
 

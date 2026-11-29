@@ -49,7 +49,18 @@ Every request also needs the app's subscription key, stored once, for every prof
 remactl set-api-key --stdin < key.txt
 ```
 
-The login renews itself. `remactl status` says whether a login and a key are stored, without calling REMA 1000. Never copy a stored login to another machine: log in there instead.
+The login renews itself. `remactl status` says whether a login and a key are stored, without calling REMA 1000. REMA 1000 replaces the refresh token at every renewal and ends the login if an old one is used again, so never copy a stored login to another machine: log in there, or move it.
+
+## Moving a login to a server
+
+Move a login only when the user asks for it, and only as this one pipe. What `login move` writes is the login itself: never run it on its own, never send it to a file, and never read it.
+
+```bash
+ssh <host> docker exec <container> remactl status        # check first: not logged in there yet
+remactl login move | ssh <host> docker exec -i <container> remactl login receive
+```
+
+The login is removed here once it is sent. If `login receive` fails, the login is on neither machine, and the user logs in again. `login receive --replace` replaces a login that is there already; ask the user before you pass it. Each side takes its own `--profile`. The subscription key does not move with the login: the server needs `set-api-key` too.
 
 A household can have one login per person. Add `--profile <name>` to every command for the other person's account, such as `remactl purchases --profile kari`. `remactl status` names the profile. Without the flag, the `default` profile is used.
 

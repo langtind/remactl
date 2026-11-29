@@ -47,6 +47,10 @@ func (a *App) commands() []ctlkit.Command {
 			},
 			Run: a.login,
 		},
+		// A login is moved to a server, never copied: REMA 1000 ends a
+		// login whose old refresh token is used again.
+		session.MoveCommand(a.Session, Name),
+		session.ReceiveCommand(a.Session, Name),
 		{
 			Name:    "set-api-key",
 			Summary: "Store the subscription key of the app's API gateway",
@@ -101,7 +105,7 @@ In a terminal: "` + Name + ` login" prints an address. Open it, log in, and past
 
 For an agent driving a browser: "` + Name + ` login --print-url --json" prints the address and keeps the rest of the login in the store. Open it with "playwright-cli open <url> --headed", let the user log in, read the address with "playwright-cli --raw eval location.href", and pipe it to "` + Name + ` login --callback-stdin".
 
-The login is kept in the system keyring, or in an encrypted file on a server (see the README), and renews itself. "--profile <name>" keeps a second login apart, such as another person's account. The API also needs the app's subscription key, stored once with "` + Name + ` set-api-key".`
+The login is kept in the system keyring, or in an encrypted file on a server (see the README), and renews itself. "--profile <name>" keeps a second login apart, such as another person's account. REMA 1000 hands out a new refresh token at every renewal and ends the login when an old one is used again, so a login is never copied to another machine: "` + Name + ` login move" moves it. The API also needs the app's subscription key, stored once with "` + Name + ` set-api-key".`
 
 type loginURL struct {
 	URL string `json:"url"`
